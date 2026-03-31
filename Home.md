@@ -1,4 +1,13 @@
-# Welcome to the postmark-python wiki!
+<table>
+<tr>
+<td>
+<h1>Welcome to the postmark-python wiki!</h1>
+</td>
+<td align="right" valign="top">
+<img src="postmark_python_sdk.png" width="200" alt="Postmark Python SDK">
+</td>
+</tr>
+</table>
 
 This wiki provides guides and examples for using the **postmark-python** library — an async Python SDK for the [Postmark](https://postmarkapp.com) email delivery API.
 
