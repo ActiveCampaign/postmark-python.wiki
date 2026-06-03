@@ -122,11 +122,66 @@ asyncio.run(main())
 
 ## Embedding Images in Emails
 
-Use a `content_id` on an attachment to embed images inline. Reference it in the HTML body as `<img src="cid:...">`.
+There are two ways to include images in an email, and they can be combined in the same message.
+
+### Inline images (base64, always visible)
+
+Set `content_id` on an `Attachment` and reference it in the HTML body as `<img src="cid:...">`. The image is embedded in the email itself, so it appears even when the recipient is offline or has blocked external content — ideal for logos and brand assets.
 
 ```python
 import base64
-from postmark.models.messages import Attachment, Email
+from postmark.models.outbound import Attachment, Email
+
+with open("/path/to/logo.png", "rb") as f:
+    inline_logo = Attachment(
+        name="logo.png",
+        content=base64.b64encode(f.read()).decode("utf-8"),
+        content_type="image/png",
+        content_id="cid:logo",  # referenced below as <img src="cid:logo">
+    )
+
+response = await client.outbound.send(
+    Email(
+        sender="you@example.com",
+        to="recipient@example.com",
+        subject="Check out our logo",
+        text_body="Hello! See the HTML version for our logo.",
+        html_body='<p>Here is our logo:</p><img src="cid:logo" alt="Logo">',
+        attachments=[inline_logo],
+    )
+)
+```
+
+### External image URLs (loaded at open time)
+
+External images — including analytics tracking pixels — go directly in the `html_body`. No special SDK field is needed; the recipient's email client fetches the URL when the message is opened, which is what makes open-tracking pixels work.
+
+```python
+from postmark.models.outbound import Email
+
+response = await client.outbound.send(
+    Email(
+        sender="you@example.com",
+        to="recipient@example.com",
+        subject="Hello",
+        text_body="Hello!",
+        html_body=(
+            '<p>Hello!</p>'
+            '<img src="https://track.example.com/pixel.png" width="1" height="1" alt="">'
+        ),
+    )
+)
+```
+
+### Combining inline and external images
+
+You can mix both in the same email — inline for reliably-visible assets, external for tracking.
+
+```python
+import base64
+from postmark.models.outbound import Attachment, Email
+
+TRACKING_PIXEL_URL = "https://track.example.com/pixel.png"
 
 with open("/path/to/logo.png", "rb") as f:
     inline_logo = Attachment(
@@ -140,8 +195,13 @@ response = await client.outbound.send(
     Email(
         sender="you@example.com",
         to="recipient@example.com",
-        subject="Check out our logo",
-        html_body='<p>Here is our logo:</p><img src="cid:logo">',
+        subject="Hello — with inline logo and tracking",
+        text_body="Hello! Open the HTML version to see the logo.",
+        html_body=f"""
+            <p>Here is our logo:</p>
+            <img src="cid:logo" alt="Logo" />
+            <img src="{TRACKING_PIXEL_URL}" width="1" height="1" alt="" />
+        """,
         attachments=[inline_logo],
     )
 )
