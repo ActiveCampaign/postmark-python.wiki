@@ -46,6 +46,29 @@ asyncio.run(main())
 
 Using the client as an async context manager (`async with`) is recommended. It ensures the underlying HTTP connection pool is cleanly closed when the block exits. For long-lived processes (servers, workers) you can also instantiate the client once and call `await client.close()` when shutting down.
 
+Testing in Jupyter Notebooks? See the [Jupyter Notebooks](Jupyter-Notebooks) guide.
+
+## Sync / Scripting (no async required)
+
+If you prefer a synchronous API — for one-off scripts, Flask apps, or just to avoid the `async/await` boilerplate — use `postmark.sync`:
+
+```python
+import postmark
+
+with postmark.sync.ServerClient("your-server-token") as client:
+    response = client.outbound.send({
+        "sender": "sender@example.com",
+        "to": "recipient@example.com",
+        "subject": "Hello from Postmark!",
+        "text_body": "This is my first email via postmark-python.",
+    })
+    print(f"Message ID: {response.message_id}")
+```
+
+The sync client runs requests on a background event loop thread and blocks until each call completes. It supports all the same methods as the async client, and works correctly inside Jupyter notebooks.
+
+For full documentation — both client types, streaming behaviour, context manager usage, and how it works under the hood — see the [Sync Client](Sync-Client) page.
+
 ## Two Client Types
 
 | Client | Token | Use for |
@@ -65,29 +88,73 @@ account_client = postmark.AccountClient("your-account-token")
 
 ## Using Environment Variables
 
-It's best practice to store tokens in environment variables rather than hard-coding them.
+> **Note on the examples:** All example files in `examples/async/` and `examples/sync/` use hardcoded placeholder strings (e.g. `"xxx-YOUR-SERVER-TOKEN-xxxx-xxxxxxx"`) in place of real credentials, to keep them as readable as possible. Replace those placeholders with your actual tokens before running — ideally by reading them from environment variables as shown below.
 
-```python
-import asyncio
-import os
-import postmark
+Store tokens in environment variables rather than hard-coding them in source files.
 
-# python-dotenv is not bundled with the SDK — install it separately if needed:
-# pip install python-dotenv
-from dotenv import load_dotenv
+### With python-dotenv (recommended for local development)
 
-load_dotenv()
-
-client = postmark.ServerClient(os.environ["POSTMARK_SERVER_TOKEN"])
-```
-
-A `.env` file might look like:
+Create a `.env` file:
 
 ```
 export POSTMARK_SERVER_TOKEN=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 export POSTMARK_ACCOUNT_TOKEN=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 export POSTMARK_SENDER_EMAIL=you@verified-domain.com
 ```
+
+Then load it at the top of your script:
+
+```python
+import os
+import postmark
+from dotenv import load_dotenv  # pip install python-dotenv
+
+load_dotenv()
+
+client = postmark.ServerClient(os.environ["POSTMARK_SERVER_TOKEN"])
+```
+
+### Without python-dotenv
+
+If you source your `.env` file in the shell before running (`source .env`), or if your deployment environment injects variables directly (Heroku, Railway, AWS Lambda, Docker, etc.), you can read them without the dotenv library:
+
+```python
+import os
+import postmark
+
+client = postmark.ServerClient(os.environ["POSTMARK_SERVER_TOKEN"])
+```
+
+### With postmark.sync
+
+The same pattern applies to the sync client:
+
+```python
+import os
+import postmark
+
+load_dotenv()  # if using python-dotenv
+
+with postmark.sync.ServerClient(os.environ["POSTMARK_SERVER_TOKEN"]) as client:
+    response = client.outbound.send({
+        "sender": os.environ["POSTMARK_SENDER_EMAIL"],
+        "to": "recipient@example.com",
+        "subject": "Hello",
+        "text_body": "Hello from Postmark!",
+    })
+```
+
+### Production environments
+
+In production, inject secrets via your platform's secret management rather than `.env` files — environment variables are already available in the process without any extra loading:
+
+| Platform | How to set |
+|---|---|
+| Heroku | `heroku config:set POSTMARK_SERVER_TOKEN=...` |
+| AWS Lambda | Environment variables in function configuration |
+| Docker | `--env` flag or `env_file` in `docker-compose.yml` |
+| GitHub Actions | Repository secrets, referenced as `${{ secrets.POSTMARK_SERVER_TOKEN }}` |
+| Kubernetes | `Secret` objects mounted as env vars |
 
 ## Dict vs. Model Input
 

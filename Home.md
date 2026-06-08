@@ -1,7 +1,7 @@
 <table>
 <tr>
 <td>
-<h1>Welcome to the postmark-python wiki!</h1>
+<h1>Official Postmark Python SDK Wiki</h1>
 </td>
 <td align="right" valign="top">
 <img src="postmark_python_sdk.png" width="200" alt="Postmark Python SDK">
@@ -14,6 +14,8 @@ This wiki provides guides and examples for using the **postmark-python** library
 ## Getting Started
 
 - [Getting Started](Getting-Started) — Installation, setup, and your first email
+- [Sync Client](Sync-Client) — Use the library without async/await (scripts, Flask, Jupyter)
+- [Jupyter Notebooks](Jupyter-Notebooks) — Using the SDK in a notebook environment
 
 ## Sending Email
 
