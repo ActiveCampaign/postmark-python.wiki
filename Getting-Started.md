@@ -13,9 +13,7 @@ You can find your tokens under **API Tokens** in the Postmark app.
 
 ## Installation
 
-~~pip install postmark-python~~
-
-(PyPI Coming Soon)
+pip install postmark-python
 
 Python 3.10 or higher is required.
 
@@ -86,9 +84,9 @@ client = postmark.ServerClient(os.environ["POSTMARK_SERVER_TOKEN"])
 A `.env` file might look like:
 
 ```
-POSTMARK_SERVER_TOKEN=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-POSTMARK_ACCOUNT_TOKEN=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-POSTMARK_SENDER_EMAIL=you@verified-domain.com
+export POSTMARK_SERVER_TOKEN=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+export POSTMARK_ACCOUNT_TOKEN=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+export POSTMARK_SENDER_EMAIL=you@verified-domain.com
 ```
 
 ## Dict vs. Model Input
