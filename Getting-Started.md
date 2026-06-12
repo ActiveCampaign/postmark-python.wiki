@@ -19,7 +19,7 @@ Python 3.10 or higher is required.
 
 ## Quick Start
 
-The library is fully **async**. All API calls must be awaited inside an async context.
+The library is **async-first** — all API calls return awaitables. As of v0.3.0, a synchronous wrapper is also available; see [Sync / Scripting](#sync--scripting-no-async-required) below.
 
 ### Send Your First Email
 

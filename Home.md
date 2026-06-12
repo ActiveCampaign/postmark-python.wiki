@@ -9,7 +9,7 @@
 </tr>
 </table>
 
-This wiki provides guides and examples for using the **postmark-python** library — an async Python SDK for the [Postmark](https://postmarkapp.com) email delivery API.
+This wiki provides guides and examples for using the **postmark-python** library — a Python SDK for the [Postmark](https://postmarkapp.com) email delivery API. The library is async-first, with a synchronous wrapper available as of v0.3.0 for scripts, Flask apps, and other non-async contexts.
 
 ## Getting Started
 
