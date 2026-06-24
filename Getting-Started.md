@@ -182,6 +182,20 @@ await client.outbound.send(
 )
 ```
 
+## Type Checking
+
+`postmark-python` ships a `py.typed` marker (PEP 561), so mypy, pyright, and Pylance pick up its inline annotations automatically — no extra configuration needed.
+
+```
+# mypy
+mypy your_script.py
+
+# pyright / Pylance (VS Code)
+# Works out of the box once the package is installed.
+```
+
+Using typed Pydantic models (see [Dict vs. Model Input](#dict-vs-model-input)) gives you the most complete IDE experience: autocompletion on request fields, inferred return types on responses, and type errors surfaced before the code runs.
+
 ## Advanced Configuration
 
 ### Custom Timeout
