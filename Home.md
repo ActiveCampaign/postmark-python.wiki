@@ -16,6 +16,7 @@ This wiki provides guides and examples for using the **postmark-python** library
 - [Getting Started](Getting-Started) — Installation, setup, and your first email
 - [Sync Client](Sync-Client) — Use the library without async/await (scripts, Flask, Jupyter)
 - [Jupyter Notebooks](Jupyter-Notebooks) — Using the SDK in a notebook environment
+- [Django Backend](Django-Backend) — Drop-in `EMAIL_BACKEND` for Django 4.2–6.1
 
 ## Sending Email
 
