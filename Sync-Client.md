@@ -86,7 +86,7 @@ client.close()
 
 ## Streaming Methods
 
-`stream()` methods (`outbound.stream()`, `bounces.stream()`, etc.) return a complete **list** on the sync client — all pages are fetched upfront into memory.
+`stream()` methods (`outbound.stream()`, `bounces.stream()`, `outbound.stream_bulk_requests()`, etc.) return a complete **list** on the sync client — all pages are fetched upfront into memory.
 
 ```python
 with postmark.sync.ServerClient(token) as client:
@@ -97,9 +97,12 @@ with postmark.sync.ServerClient(token) as client:
 
     # Cap results to avoid fetching everything
     bounces = client.bounces.stream(max_bounces=100)
+
+    # Bulk requests (cursor-paginated); use max_requests to cap them
+    bulk = client.outbound.stream_bulk_requests(max_requests=100)
 ```
 
-Use `max_messages` / `max_bounces` to cap the result size. For lazy page-by-page iteration, use the async client with `async for`.
+Use `max_messages` / `max_bounces` / `max_requests` to cap the result size. For lazy page-by-page iteration, use the async client with `async for`.
 
 ## Jupyter Notebooks
 

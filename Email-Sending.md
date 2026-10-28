@@ -65,7 +65,7 @@ response = await client.outbound.send(
 Pass arbitrary email headers using the `headers` field.
 
 ```python
-from postmark.models.messages import Email, Header
+from postmark.models.outbound import Email, Header
 
 response = await client.outbound.send(
     Email(
@@ -88,7 +88,7 @@ Attachment content must be Base64-encoded. Use Python's standard `base64` module
 ```python
 import asyncio
 import base64
-from postmark.models.messages import Attachment, Email
+from postmark.models.outbound import Attachment, Email
 
 async def main():
     # Attachment from in-memory content
@@ -211,7 +211,7 @@ response = await client.outbound.send(
 
 Send multiple distinct emails in a single API call.
 
-> **Important:** The API always returns HTTP 200, even when individual messages fail. Check `response.success` (or `response.error_code == 0`) on each item — a truthy HTTP status does not mean every message was accepted.
+> **Important:** The API always returns HTTP 200, even when individual messages fail. Check `response.success` (or `response.error_code == 0`) on each item — a truthy HTTP status does not mean every message was accepted. One bad entry never stops the others: the messages that are valid are still sent, and every entry gets its own result in the same order you sent them.
 
 ```python
 import asyncio
@@ -241,13 +241,15 @@ async def main():
 asyncio.run(main())
 ```
 
+A failed entry carries only `error_code` and `message` (for example `300` with `Error parsing 'To': Illegal email address ...`). Its `to`, `message_id` and `submitted_at` are `None`, so check `success` before using them.
+
 ## Bulk Sending
 
 Send the same message to many recipients, each with their own template variables. Uses `BulkEmail` and `BulkRecipient`.
 
 ```python
 import asyncio
-from postmark.models.messages import BulkEmail, BulkRecipient
+from postmark.models.outbound import BulkEmail, BulkRecipient
 
 async def main():
     response = await client.outbound.send_bulk(
@@ -269,14 +271,60 @@ async def main():
             ],
         )
     )
-    print(f"Bulk request ID: {response.id}  Status: {response.status}")
+    print(f"Bulk request ID: {response.id}  Status: {response.status.value}")
 
     # Poll for completion
     status = await client.outbound.get_bulk_status(response.id)
     print(f"{status.percentage_completed:.0f}% of {status.total_messages} messages sent")
+    print(f"released={status.released_count}  failed={status.failed_count}")
 
 asyncio.run(main())
 ```
+
+The response (and `get_bulk_status`) tells you how the request is going:
+
+| Field | Meaning |
+|---|---|
+| `id` | The bulk request ID. Use it with `get_bulk_status`. |
+| `status` | `BulkJobStatus.ACCEPTED`, `PROCESSING`, `COMPLETED` or `CANCELLED`. |
+| `submitted_at`, `subject` | When it was submitted and its subject line. |
+| `total_messages`, `percentage_completed` | Progress. |
+| `released_count`, `failed_count` | How many messages have been sent and how many failed. |
+
+Bulk sending is meant for **broadcast** message streams (that is the default if you omit `message_stream`). Placeholders such as `{{FirstName}}` are filled in per recipient from `template_model`.
+
+### List Bulk Requests
+
+See the bulk requests you have submitted, newest first.
+
+```python
+import asyncio
+
+async def main():
+    page = await client.outbound.list_bulk_requests(count=20)
+    for req in page.items:
+        print(f"{req.id}  {req.status.value}  {req.subject}  {req.total_messages} messages")
+
+    # This endpoint uses a cursor instead of offsets. next_key is None on the last page.
+    while page.next_key is not None:
+        page = await client.outbound.list_bulk_requests(count=20, pagination_key=page.next_key)
+        for req in page.items:
+            print(req.id)
+
+asyncio.run(main())
+```
+
+- `count` must be between 1 and 500.
+- Pass `next_key` back **unchanged** as `pagination_key`. Do not build or edit it; Postmark rejects altered values.
+- To walk through everything without managing the cursor yourself, use the streaming helper:
+
+```python
+async def main():
+    async for req in client.outbound.stream_bulk_requests(batch_size=100, max_requests=500):
+        print(req.id, req.status.value)
+```
+
+`stream_bulk_requests()` returns a complete **list** on the [sync client](Sync-Client).
 
 ## Further Reading
 
