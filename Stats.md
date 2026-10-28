@@ -10,6 +10,8 @@ client = postmark.ServerClient("your-server-token")
 
 All stat methods support optional `from_date`, `to_date`, `tag`, and `message_stream` filters.
 
+Postmark leaves out any category whose count is zero (for example a day with only desktop opens has no `Mobile` entry). The SDK reports those as `0`, and an empty result has `days == []`, so you can read every field without checking for it first.
+
 ## Outbound Overview
 
 Get a high-level summary of all outbound activity.
@@ -80,7 +82,9 @@ async def main():
         from_date=date(2024, 1, 1),
         to_date=date(2024, 1, 31),
     )
-    print(f"Spam complaints: {result.spam_complaints}")
+    print(f"Spam complaints: {result.spam_complaint}")
+    for day in result.days:
+        print(f"  {day.date}:  {day.spam_complaint}")
 ```
 
 ## Tracked Email Counts
@@ -102,9 +106,9 @@ async def main():
         from_date=date(2024, 1, 1),
         to_date=date(2024, 1, 31),
     )
-    print(f"Opens: {result.opens}  Unique: {result.unique_opens}")
+    print(f"Opens: {result.opens}  Unique: {result.unique}")
     for day in result.days:
-        print(f"  {day.date}:  opens={day.opens}  unique={day.unique_opens}")
+        print(f"  {day.date}:  opens={day.opens}  unique={day.unique}")
 ```
 
 ## Platform Usage
@@ -119,7 +123,8 @@ async def main():
     )
     print(f"Desktop: {result.desktop}")
     print(f"Mobile:  {result.mobile}")
-    print(f"Webmail: {result.webmail}")
+    print(f"Unknown: {result.unknown}")
+    print(f"Webmail: {result.web_mail}")
 ```
 
 ## Email Client Usage
@@ -130,8 +135,10 @@ async def main():
         from_date=date(2024, 1, 1),
         to_date=date(2024, 1, 31),
     )
-    for client_entry in result.days:
-        print(f"  {client_entry.date}")
+    # Client names are dynamic keys, so each day is a plain dict
+    for day in result.days:
+        print(day)  # {"Date": "2024-01-01", "Apple Mail": 12, "Gmail": 7, ...}
+    print(result.model_extra)  # totals per client, e.g. {"Apple Mail": 12, "Gmail": 7}
 ```
 
 ## Read Times
@@ -142,8 +149,10 @@ async def main():
         from_date=date(2024, 1, 1),
         to_date=date(2024, 1, 31),
     )
-    for entry in result.read_times:
-        print(f"  {entry.within_seconds}s: {entry.count}")
+    # Read-time buckets are dynamic keys, so each day is a plain dict
+    for day in result.days:
+        print(day)  # {"Date": "2024-01-01", "<bucket>": 5, ...}
+    print(result.model_extra)  # totals per bucket
 ```
 
 ## Click Counts
@@ -154,7 +163,9 @@ async def main():
         from_date=date(2024, 1, 1),
         to_date=date(2024, 1, 31),
     )
-    print(f"Clicks: {result.clicks}  Unique: {result.unique_clicks}")
+    print(f"Clicks: {result.clicks}  Unique: {result.unique}")
+    for day in result.days:
+        print(f"  {day.date}:  clicks={day.clicks}  unique={day.unique}")
 ```
 
 ## Browser Usage
@@ -165,8 +176,10 @@ async def main():
         from_date=date(2024, 1, 1),
         to_date=date(2024, 1, 31),
     )
-    for browser in result.browser_families:
-        print(f"  {browser.name}: {browser.count}")
+    # Browser names are dynamic keys, so each day is a plain dict
+    for day in result.days:
+        print(day)  # {"Date": "2024-01-01", "Chrome": 12, "Safari": 3, ...}
+    print(result.model_extra)  # totals per browser, e.g. {"Chrome": 12, "Safari": 3}
 ```
 
 ## Browser Platform Clicks
@@ -179,6 +192,7 @@ async def main():
     )
     print(f"Desktop: {result.desktop}")
     print(f"Mobile:  {result.mobile}")
+    print(f"Unknown: {result.unknown}")
 ```
 
 ## Click Location
@@ -189,8 +203,9 @@ async def main():
         from_date=date(2024, 1, 1),
         to_date=date(2024, 1, 31),
     )
-    for entry in result.click_locations:
-        print(f"  {entry.location}: {entry.count}")
+    print(f"HTML: {result.html}  Text: {result.text}")
+    for day in result.days:
+        print(f"  {day.date}:  html={day.html}  text={day.text}")
 ```
 
 ## Further Reading
