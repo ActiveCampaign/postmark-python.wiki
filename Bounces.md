@@ -25,6 +25,8 @@ async def main():
 asyncio.run(main())
 ```
 
+The list includes an `All` entry that holds the overall total. It has only a `name` and a `count`: its `type` and `type_code` are `None`, so check before using them for a specific bounce type.
+
 ## List Bounces
 
 Fetch a paginated list of bounces. Filter by bounce type using the `BounceType` enum.
@@ -43,7 +45,7 @@ async def main():
 
     # Filter to hard bounces only
     result = await client.bounces.list(
-        bounce_type=BounceType.HARD_BOUNCE,
+        type=BounceType.HARD_BOUNCE,
         count=50,
         offset=0,
     )
