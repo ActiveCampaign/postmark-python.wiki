@@ -20,7 +20,7 @@ This wiki provides guides and examples for using the **postmark-python** library
 
 ## Sending Email
 
-- [Email Sending](Email-Sending) — Simple sends, batch, bulk, attachments, tracking, and custom headers
+- [Email Sending](Email-Sending) — Simple sends, batch, bulk (and listing bulk requests), attachments, tracking, and custom headers
 - [Templates](Templates) — Send with templates, manage templates
 
 ## Message Management
@@ -35,7 +35,7 @@ This wiki provides guides and examples for using the **postmark-python** library
 - [Server](Server) — View and update your server's settings
 - [Servers](Servers) — Manage multiple servers (account-level)
 - [Message Streams](Message-Streams) — Create and manage message streams
-- [Webhooks](Webhooks) — Configure webhook triggers
+- [Webhooks](Webhooks) — Configure, verify and monitor webhooks
 
 ## Account Management
 
@@ -50,5 +50,6 @@ This wiki provides guides and examples for using the **postmark-python** library
 ## Reference
 
 - [Error Handling](Error-Handling) — Exception types and how to handle them
+- [Upgrading to 0.5.0](Upgrading-to-0.5.0) — What changed, and what to check when you upgrade from 0.4.x
 - [Postmark API Reference](https://postmarkapp.com/developer)
 - [GitHub Repository](https://github.com/ActiveCampaign/postmark-python)
