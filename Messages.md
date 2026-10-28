@@ -93,7 +93,14 @@ async def main():
         print(f"  {o.received_at}  {o.client.name}  {o.os.name}")
 ```
 
-Available filters: `recipient`, `tag`, `client_name`, `client_company`, `client_family`, `os_name`, `os_family`, `os_company`, `platform`, `country`, `region`, `city`, `message_stream`, `from_date`, `to_date`.
+Available filters: `recipient`, `tag`, `client_name`, `client_company`, `client_family`, `os_name`, `os_family`, `os_company`, `platform`, `country`, `region`, `city`, `message_stream`.
+
+```python
+# e.g. only opens from Gmail, on a desktop
+result = await client.outbound.list_opens(client_family="Gmail", platform="Desktop")
+```
+
+> **No date filters here.** Postmark does not support date filtering on the opens and clicks endpoints, so `from_date` and `to_date` are accepted for backward compatibility but **have no effect**: they are not sent, and passing either emits a `FutureWarning`. Filter the returned events by `received_at` instead. (Date filters do work on [outbound message search](#list-outbound-messages).)
 
 ### List Opens for a Specific Message
 
@@ -117,7 +124,14 @@ async def main():
         print(f"  {c.received_at}  {c.original_link}")
 ```
 
-Available filters: `recipient`, `tag`, `client_name`, `client_company`, `client_family`, `os_name`, `os_family`, `os_company`, `platform`, `country`, `region`, `city`, `message_stream`, `from_date`, `to_date`.
+Available filters: `recipient`, `tag`, `client_name`, `client_company`, `client_family`, `os_name`, `os_family`, `os_company`, `platform`, `country`, `region`, `city`, `message_stream`.
+
+```python
+# e.g. only clicks from Gmail, on a desktop
+result = await client.outbound.list_clicks(client_family="Gmail", platform="Desktop")
+```
+
+> **No date filters here.** Postmark does not support date filtering on the opens and clicks endpoints, so `from_date` and `to_date` are accepted for backward compatibility but **have no effect**: they are not sent, and passing either emits a `FutureWarning`. Filter the returned events by `received_at` instead. (Date filters do work on [outbound message search](#list-outbound-messages).)
 
 ### List Clicks for a Specific Message
 
